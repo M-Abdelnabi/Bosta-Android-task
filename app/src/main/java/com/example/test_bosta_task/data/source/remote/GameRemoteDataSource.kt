@@ -4,7 +4,7 @@ import com.example.test_bosta_task.data.source.remote.dto.GameDetailsDto
 import com.example.test_bosta_task.data.source.remote.dto.GamesResponse
 import com.example.test_bosta_task.data.source.remote.dto.GenresResponse
 
-interface RemoteDataSource {
+interface GameRemoteDataSource {
 
     suspend fun getGames(
         page: Int? = null,

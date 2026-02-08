@@ -1,13 +1,13 @@
 package com.example.test_bosta_task.data.source.remote
 
-import com.example.test_bosta_task.data.services.GameApiService
 import com.example.test_bosta_task.data.source.remote.dto.GameDetailsDto
 import com.example.test_bosta_task.data.source.remote.dto.GamesResponse
 import com.example.test_bosta_task.data.source.remote.dto.GenresResponse
+import com.example.test_bosta_task.data.source.remote.service.GameApiService
 
-class RemoteDataSourceImpl(
+class GameRemoteDataSourceImpl(
     private val gameApiService: GameApiService
-) : RemoteDataSource {
+) : GameRemoteDataSource {
 
     override suspend fun getGames(
         page: Int?,

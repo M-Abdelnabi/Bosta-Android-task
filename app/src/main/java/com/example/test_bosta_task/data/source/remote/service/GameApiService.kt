@@ -1,4 +1,4 @@
-package com.example.test_bosta_task.data.services
+package com.example.test_bosta_task.data.source.remote.service
 
 import com.example.test_bosta_task.data.source.remote.dto.GameDetailsDto
 import com.example.test_bosta_task.data.source.remote.dto.GamesResponse

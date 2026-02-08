@@ -1,8 +1,8 @@
 package com.example.test_bosta_task.data.di
 
-import com.example.test_bosta_task.data.services.GameApiService
-import com.example.test_bosta_task.data.source.remote.RemoteDataSource
-import com.example.test_bosta_task.data.source.remote.RemoteDataSourceImpl
+import com.example.test_bosta_task.data.source.remote.GameRemoteDataSource
+import com.example.test_bosta_task.data.source.remote.GameRemoteDataSourceImpl
+import com.example.test_bosta_task.data.source.remote.service.GameApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,9 +15,9 @@ object DataSourceModule {
 
     @Provides
     @Singleton
-    fun provideRemoteDataSource(
+    fun provideGameRemoteDataSource(
         gameApiService: GameApiService
-    ): RemoteDataSource {
-        return RemoteDataSourceImpl(gameApiService)
+    ): GameRemoteDataSource {
+        return GameRemoteDataSourceImpl(gameApiService)
     }
 }

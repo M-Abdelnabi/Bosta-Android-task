@@ -1,8 +1,8 @@
 package com.example.test_bosta_task.data.di
 
 import com.example.test_bosta_task.data.repository.GameRepositoryImpl
-import com.example.test_bosta_task.data.source.local.LocalDataSource
-import com.example.test_bosta_task.data.source.remote.RemoteDataSource
+import com.example.test_bosta_task.data.source.local.GameLocalDataSource
+import com.example.test_bosta_task.data.source.remote.GameRemoteDataSource
 import com.example.test_bosta_task.domain.repository.GameRepository
 import dagger.Module
 import dagger.Provides
@@ -17,8 +17,8 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideGameRepository(
-        remoteDataSource: RemoteDataSource,
-        localDataSource: LocalDataSource
+        remoteDataSource: GameRemoteDataSource,
+        localDataSource: GameLocalDataSource
     ): GameRepository {
         return GameRepositoryImpl(
             localDataSource = localDataSource,

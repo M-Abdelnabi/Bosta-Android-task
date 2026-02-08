@@ -23,7 +23,7 @@ fun NavGraph(navController: NavHostController) {
 
         composable<Details> {
             DetailsScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.navigateUp() }
             )
         }
     }

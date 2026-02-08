@@ -3,7 +3,7 @@ package com.example.test_bosta_task.data.source.local
 import com.example.test_bosta_task.data.source.local.entity.GameEntity
 import com.example.test_bosta_task.data.source.local.entity.GenreEntity
 
-interface LocalDataSource {
+interface GameLocalDataSource {
 
     suspend fun saveGames(games: List<GameEntity>)
     suspend fun getAllGames(): List<GameEntity>

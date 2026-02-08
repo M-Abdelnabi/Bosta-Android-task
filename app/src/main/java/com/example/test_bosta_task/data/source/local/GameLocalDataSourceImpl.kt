@@ -6,10 +6,10 @@ import com.example.test_bosta_task.data.source.local.entity.GameEntity
 import com.example.test_bosta_task.data.source.local.entity.GenreEntity
 import javax.inject.Inject
 
-class LocalDataSourceImpl @Inject constructor(
+class GameLocalDataSourceImpl @Inject constructor(
     private val gameDao: GameDao,
     private val genreDao: GenreDao
-) : LocalDataSource {
+) : GameLocalDataSource {
 
     override suspend fun saveGames(games: List<GameEntity>) {
         gameDao.insertGames(games)

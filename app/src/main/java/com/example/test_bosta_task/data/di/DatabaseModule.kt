@@ -3,8 +3,8 @@ package com.example.test_bosta_task.data.di
 import android.content.Context
 import androidx.room.Room
 import com.example.test_bosta_task.data.source.local.AppDatabase
-import com.example.test_bosta_task.data.source.local.LocalDataSource
-import com.example.test_bosta_task.data.source.local.LocalDataSourceImpl
+import com.example.test_bosta_task.data.source.local.GameLocalDataSource
+import com.example.test_bosta_task.data.source.local.GameLocalDataSourceImpl
 import com.example.test_bosta_task.data.source.local.dao.GameDao
 import com.example.test_bosta_task.data.source.local.dao.GenreDao
 import dagger.Module
@@ -44,10 +44,10 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideLocalDataSource(
+    fun provideGameLocalDataSource(
         gameDao: GameDao,
         genreDao: GenreDao
-    ): LocalDataSource {
-        return LocalDataSourceImpl(gameDao, genreDao)
+    ): GameLocalDataSource {
+        return GameLocalDataSourceImpl(gameDao, genreDao)
     }
 }

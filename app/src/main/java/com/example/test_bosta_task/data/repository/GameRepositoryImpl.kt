@@ -2,8 +2,8 @@ package com.example.test_bosta_task.data.repository
 
 import com.example.test_bosta_task.data.mappers.toDomain
 import com.example.test_bosta_task.data.mappers.toEntity
-import com.example.test_bosta_task.data.source.local.LocalDataSource
-import com.example.test_bosta_task.data.source.remote.RemoteDataSource
+import com.example.test_bosta_task.data.source.local.GameLocalDataSource
+import com.example.test_bosta_task.data.source.remote.GameRemoteDataSource
 import com.example.test_bosta_task.data.utils.safeApiCall
 import com.example.test_bosta_task.domain.model.Game
 import com.example.test_bosta_task.domain.model.GameDetails
@@ -14,8 +14,8 @@ import com.example.test_bosta_task.domain.repository.GameRepository
 import javax.inject.Inject
 
 class GameRepositoryImpl @Inject constructor(
-    private val localDataSource: LocalDataSource,
-    private val remoteDataSource: RemoteDataSource
+    private val localDataSource: GameLocalDataSource,
+    private val remoteDataSource: GameRemoteDataSource
 ) : GameRepository {
 
     override suspend fun getGames(
