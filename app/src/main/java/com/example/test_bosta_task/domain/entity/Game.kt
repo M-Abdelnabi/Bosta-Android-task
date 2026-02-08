@@ -21,3 +21,13 @@ data class Genre(
     val gamesCount: Int?,
     val imageBackground: String?
 )
+
+data class GameDetails(
+    val id: Int,
+    val name: String,
+    val released: String?,
+    val backgroundImage: String?,
+    val rating: Double?,
+    val description: String?,
+    val genres: List<Genre>
+)

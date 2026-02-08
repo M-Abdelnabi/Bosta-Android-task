@@ -1,9 +1,8 @@
-package com.example.test_bosta_task.presentation.screens
+package com.example.test_bosta_task.presentation.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.test_bosta_task.domain.entity.Game
-import com.example.test_bosta_task.domain.entity.Genre
+import com.example.test_bosta_task.domain.model.Resource
 import com.example.test_bosta_task.domain.usecases.GetGamesUseCase
 import com.example.test_bosta_task.domain.usecases.GetGenresUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,15 +14,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class HomeUiState(
-    val genres: List<Genre> = emptyList(),
-    val games: List<Game> = emptyList(),
-    val allGames: List<Game> = emptyList(),
-    val isLoading: Boolean = true,
-    val error: String? = null,
-    val selectedGenreId: Int? = null
-)
-
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getGamesUseCase: GetGamesUseCase,
@@ -34,50 +24,56 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
-        loadData()
+        onEvent(HomeEvent.LoadData)
     }
 
-    fun loadData() {
+    fun onEvent(event: HomeEvent) {
+        when (event) {
+            is HomeEvent.LoadData -> loadData()
+            is HomeEvent.Retry -> loadData()
+            is HomeEvent.SelectGenre -> selectGenre(event.genreId)
+        }
+    }
+
+    private fun loadData() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            _uiState.update { it.copy(screenState = ScreenState.Loading) }
 
-            try {
-                val genresDeferred = async { getGenresUseCase() }
-                val gamesDeferred = async { getGamesUseCase() }
+            val genresDeferred = async { getGenresUseCase() }
+            val gamesDeferred = async { getGamesUseCase() }
 
-                val genres = genresDeferred.await()
-                val games = gamesDeferred.await()
+            val genresResult = genresDeferred.await()
+            val gamesResult = gamesDeferred.await()
 
-                if (genres.isEmpty() && games.isEmpty()) {
+            val genres = when (genresResult) {
+                is Resource.Success -> genresResult.data
+                is Resource.Error -> emptyList()
+            }
+
+            when (gamesResult) {
+                is Resource.Success -> {
                     _uiState.update { state ->
                         state.copy(
-                            isLoading = false,
-                            error = "No data available. Please check your connection."
-                        )
-                    }
-                } else {
-                    _uiState.update { state ->
-                        state.copy(
+                            screenState = ScreenState.Success,
                             genres = genres,
-                            games = games,
-                            allGames = games,
-                            isLoading = false,
-                            error = null
+                            allGames = gamesResult.data,
+                            games = gamesResult.data
                         )
                     }
                 }
-            } catch (e: Exception) {
-                _uiState.update { state ->
-                    state.copy(
-                        isLoading = false,
-                        error = e.message ?: "Failed to load data"
-                    )
+                is Resource.Error -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            screenState = ScreenState.Error(gamesResult.error.message),
+                            genres = genres
+                        )
+                    }
                 }
             }
         }
     }
 
-    fun onGenreSelected(genreId: Int?) {
+    private fun selectGenre(genreId: Int?) {
         _uiState.update { state ->
             val filteredGames = if (genreId == null) {
                 state.allGames
@@ -93,5 +89,4 @@ class HomeViewModel @Inject constructor(
             )
         }
     }
-
 }

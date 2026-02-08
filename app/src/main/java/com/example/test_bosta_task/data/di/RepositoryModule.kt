@@ -3,7 +3,6 @@ package com.example.test_bosta_task.data.di
 import com.example.test_bosta_task.data.repository.GameRepositoryImpl
 import com.example.test_bosta_task.data.source.local.LocalDataSource
 import com.example.test_bosta_task.data.source.remote.RemoteDataSource
-import com.example.test_bosta_task.data.utils.NetworkConnectionChecker
 import com.example.test_bosta_task.domain.repository.GameRepository
 import dagger.Module
 import dagger.Provides
@@ -19,9 +18,11 @@ object RepositoryModule {
     @Singleton
     fun provideGameRepository(
         remoteDataSource: RemoteDataSource,
-        localDataSource: LocalDataSource,
-        networkConnectionChecker: NetworkConnectionChecker
+        localDataSource: LocalDataSource
     ): GameRepository {
-        return GameRepositoryImpl(remoteDataSource = remoteDataSource, localDataSource = localDataSource, networkConnectionChecker = networkConnectionChecker)
+        return GameRepositoryImpl(
+            localDataSource = localDataSource,
+            remoteDataSource = remoteDataSource
+        )
     }
 }

@@ -1,8 +1,10 @@
 package com.example.test_bosta_task.data.services
 
+import com.example.test_bosta_task.data.source.remote.dto.GameDetailsDto
 import com.example.test_bosta_task.data.source.remote.dto.GamesResponse
 import com.example.test_bosta_task.data.source.remote.dto.GenresResponse
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface GameApiService {
@@ -15,6 +17,11 @@ interface GameApiService {
         @Query("genres") genres: String? = null,
         @Query("ordering") ordering: String? = null
     ): GamesResponse
+
+    @GET("games/{id}")
+    suspend fun getGameDetails(
+        @Path("id") id: Int
+    ): GameDetailsDto
 
     @GET("genres")
     suspend fun getGenres(

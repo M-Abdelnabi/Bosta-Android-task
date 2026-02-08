@@ -1,4 +1,4 @@
-package com.example.test_bosta_task.presentation.screens
+package com.example.test_bosta_task.presentation.feature.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,51 +35,44 @@ import com.example.test_bosta_task.presentation.theme.Test_bosta_taskTheme
 import com.example.test_bosta_task.presentation.theme.Title
 
 @Composable
-fun HomeScreenComposable(
+fun HomeScreen(
     modifier: Modifier = Modifier,
+    onGameClick: (Int) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     HomeScreenContent(
-        genres = uiState.genres,
-        games = uiState.games,
-        isLoading = uiState.isLoading,
-        error = uiState.error,
-        selectedGenreId = uiState.selectedGenreId,
-        onGenreSelected = viewModel::onGenreSelected,
-        onRetry = viewModel::loadData
+        uiState = uiState,
+        onEvent = viewModel::onEvent,
+        onGameClick = onGameClick
     )
 }
 
 @Composable
 private fun HomeScreenContent(
-    genres: List<Genre>,
-    games: List<Game>,
-    isLoading: Boolean,
-    error: String?,
-    selectedGenreId: Int?,
-    onGenreSelected: (Int?) -> Unit,
-    onRetry: () -> Unit
+    uiState: HomeUiState,
+    onEvent: (HomeEvent) -> Unit,
+    onGameClick: (Int) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Background)
     ) {
-        when {
-            isLoading -> {
+        when (uiState.screenState) {
+            is ScreenState.Loading -> {
                 PageLoadingPlaceHolder(modifier = Modifier.fillMaxSize())
             }
 
-            error != null || (games.isEmpty() && genres.isEmpty()) -> {
+            is ScreenState.Error -> {
                 NetworkError(
                     modifier = Modifier.fillMaxSize(),
-                    onRetry = onRetry
+                    onRetry = { onEvent(HomeEvent.Retry) }
                 )
             }
 
-            else -> {
+            is ScreenState.Success -> {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -109,17 +102,16 @@ private fun HomeScreenContent(
                         item {
                             GenreChip(
                                 name = "All",
-                                isSelected = selectedGenreId == null,
-                                onClick = { onGenreSelected(null) }
+                                isSelected = uiState.selectedGenreId == null,
+                                onClick = { onEvent(HomeEvent.SelectGenre(null)) }
                             )
-
                         }
 
-                        items(genres) { genre ->
+                        items(uiState.genres) { genre ->
                             GenreChip(
                                 name = genre.name ?: "Unknown",
-                                isSelected = selectedGenreId == genre.id,
-                                onClick = { onGenreSelected(genre.id) }
+                                isSelected = uiState.selectedGenreId == genre.id,
+                                onClick = { onEvent(HomeEvent.SelectGenre(genre.id)) }
                             )
                         }
                     }
@@ -132,7 +124,7 @@ private fun HomeScreenContent(
                     )
                 }
 
-                if (games.isEmpty()) {
+                if (uiState.games.isEmpty()) {
                     Text(
                         text = "No games found",
                         color = Body,
@@ -144,13 +136,13 @@ private fun HomeScreenContent(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        items(games) { game ->
+                        items(uiState.games) { game ->
                             GameCard(
                                 imageUrl = game.backgroundImage ?: "",
                                 name = game.name,
                                 date = game.released ?: "Unknown date",
                                 rating = game.rating,
-                                onClick = { }
+                                onClick = { onGameClick(game.id) }
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                         }
@@ -166,51 +158,34 @@ private fun HomeScreenContent(
 fun HomeScreenPreview() {
     Test_bosta_taskTheme {
         HomeScreenContent(
-            genres = listOf(
-                Genre(1, "Action", 100, null),
-                Genre(2, "RPG", 80, null),
-                Genre(3, "Adventure", 60, null),
-                Genre(4, "Shooter", 45, null)
+            uiState = HomeUiState(
+                screenState = ScreenState.Success,
+                genres = listOf(
+                    Genre(1, "Action", 100, null),
+                    Genre(2, "RPG", 80, null),
+                    Genre(3, "Adventure", 60, null),
+                    Genre(4, "Shooter", 45, null)
+                ),
+                games = listOf(
+                    Game(
+                        id = 1,
+                        name = "Grand Theft Auto V",
+                        released = "2013-09-17",
+                        backgroundImage = "https://media.rawg.io/media/games/20a/20aa03a10cda45239fe22d035c0ebe64.jpg",
+                        rating = 4.5,
+                        shortScreenshots = null,
+                    ),
+                    Game(
+                        id = 2,
+                        name = "The Witcher 3",
+                        released = "2015-05-19",
+                        backgroundImage = "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
+                        rating = 4.7,
+                        shortScreenshots = null,
+                    ),
+                ),
             ),
-            games = listOf(
-                Game(
-                    id = 1,
-                    name = "Grand Theft Auto V",
-                    released = "2013-09-17",
-                    backgroundImage = "https://media.rawg.io/media/games/20a/20aa03a10cda45239fe22d035c0ebe64.jpg",
-                    rating = 4.5,
-                    shortScreenshots = null,
-                ),
-                Game(
-                    id = 2,
-                    name = "The Witcher 3",
-                    released = "2015-05-19",
-                    backgroundImage = "https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg",
-                    rating = 4.7,
-                    shortScreenshots = null,
-                ),
-                Game(
-                    id = 3,
-                    name = "Red Dead Redemption 2",
-                    released = "2018-10-26",
-                    backgroundImage = "https://media.rawg.io/media/games/511/5118aff5091cb3efec399c808f8c35f6.jpg",
-                    rating = 4.8,
-                    shortScreenshots = null,
-                ),
-                Game(
-                    id = 4,
-                    name = "God of War",
-                    released = "2018-04-20",
-                    backgroundImage = "https://media.rawg.io/media/games/4be/4be6a6ad3365a60014f9c969653bffc7.jpg",
-                    rating = 4.7,
-                    shortScreenshots = null,
-                )
-            ),
-            isLoading = false,
-            error = null,
-            selectedGenreId = null,
-            onGenreSelected = {},
-            onRetry = {}
+            onEvent = {}
         )
     }
 }
@@ -220,13 +195,10 @@ fun HomeScreenPreview() {
 fun HomeScreenErrorPreview() {
     Test_bosta_taskTheme {
         HomeScreenContent(
-            genres = emptyList(),
-            games = emptyList(),
-            isLoading = false,
-            error = "No connection",
-            selectedGenreId = null,
-            onGenreSelected = {},
-            onRetry = {}
+            uiState = HomeUiState(
+                screenState = ScreenState.Error("No connection"),
+            ),
+            onEvent = {}
         )
     }
 }

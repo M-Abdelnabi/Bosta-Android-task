@@ -4,14 +4,16 @@ import com.example.test_bosta_task.data.mappers.toDomain
 import com.example.test_bosta_task.data.mappers.toEntity
 import com.example.test_bosta_task.data.source.local.LocalDataSource
 import com.example.test_bosta_task.data.source.remote.RemoteDataSource
-import com.example.test_bosta_task.data.utils.NetworkConnectionChecker
+import com.example.test_bosta_task.data.utils.safeApiCall
 import com.example.test_bosta_task.domain.entity.Game
+import com.example.test_bosta_task.domain.entity.GameDetails
 import com.example.test_bosta_task.domain.entity.Genre
+import com.example.test_bosta_task.domain.model.DataError
+import com.example.test_bosta_task.domain.model.Resource
 import com.example.test_bosta_task.domain.repository.GameRepository
 import javax.inject.Inject
 
 class GameRepositoryImpl @Inject constructor(
-    private val networkConnectionChecker: NetworkConnectionChecker,
     private val localDataSource: LocalDataSource,
     private val remoteDataSource: RemoteDataSource
 ) : GameRepository {
@@ -22,69 +24,53 @@ class GameRepositoryImpl @Inject constructor(
         search: String?,
         genres: String?,
         ordering: String?
-    ): List<Game> {
-        val localGames = localDataSource.getAllGames()
+    ): Resource<List<Game>> {
+        val result = safeApiCall {
+            val response = remoteDataSource.getGames(page, pageSize, search, genres, ordering)
+            val games = response.results?.filterNotNull() ?: emptyList()
 
-        return if (localGames.isNotEmpty()) {
-            localGames.map { it.toDomain() }
-        } else {
-            val isOnline = networkConnectionChecker.isConnected.value
-
-            return if (isOnline) {
-                try {
-                    val response = remoteDataSource.getGames(
-                        page = page,
-                        pageSize = pageSize,
-                        search = search,
-                        genres = genres,
-                        ordering = ordering
-                    )
-
-                    val gameEntities = response.results?.filterNotNull()?.map { it.toEntity() } ?: emptyList()
-
-                    localDataSource.saveGames(gameEntities)
-
-                    val cachedGames = localDataSource.getAllGames()
-                    cachedGames.map { it.toDomain() }
-                } catch (e: Exception) {
-                    emptyList()
-                }
-            } else {
-                emptyList()
+            // Cache first page for offline use
+            val entities = games.map { it.toEntity() }
+            if (page == null || page == 1) {
+                localDataSource.clearGamesCache()
             }
+            localDataSource.saveGames(entities)
+
+            games.map { it.toDomain() }
+        }
+
+        // On network failure, try cache fallback
+        if (result is Resource.Error && result.error is DataError.Network) {
+            val cached = localDataSource.getAllGames()
+            if (cached.isNotEmpty()) return Resource.Success(cached.map { it.toDomain() })
+        }
+
+        return result
+    }
+
+    override suspend fun getGameDetails(id: Int): Resource<GameDetails> {
+        return safeApiCall {
+            remoteDataSource.getGameDetails(id).toDomain()
         }
     }
 
     override suspend fun getGenres(
         page: Int?,
         pageSize: Int?
-    ): List<Genre> {
-        val localGenres = localDataSource.getAllGenres()
-
-        return if (localGenres.isNotEmpty()) {
-            localGenres.map { it.toDomain() }
-        } else {
-            val isOnline = networkConnectionChecker.isConnected.value
-
-            return if (isOnline) {
-                try {
-                    val response = remoteDataSource.getGenres(
-                        page = page,
-                        pageSize = pageSize
-                    )
-
-                    val genreEntities = response.results?.filterNotNull()?.map { it.toEntity() } ?: emptyList()
-
-                    localDataSource.saveGenres(genreEntities)
-
-                    val cachedGenres = localDataSource.getAllGenres()
-                    cachedGenres.map { it.toDomain() }
-                } catch (e: Exception) {
-                    emptyList()
-                }
-            } else {
-                emptyList()
-            }
+    ): Resource<List<Genre>> {
+        // Genres are stable — serve from cache if available
+        val cached = localDataSource.getAllGenres()
+        if (cached.isNotEmpty()) {
+            return Resource.Success(cached.map { it.toDomain() })
         }
+
+        val result = safeApiCall {
+            val response = remoteDataSource.getGenres(page, pageSize)
+            val genres = response.results?.filterNotNull() ?: emptyList()
+            localDataSource.saveGenres(genres.map { it.toEntity() })
+            genres.map { it.toDomain() }
+        }
+
+        return result
     }
 }
