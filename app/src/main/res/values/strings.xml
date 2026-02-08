@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">test_bosta_task</string>
+    <string name="network_error">Network Error</string>
+</resources>

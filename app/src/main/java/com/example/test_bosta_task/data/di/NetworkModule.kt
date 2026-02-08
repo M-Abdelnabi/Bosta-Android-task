@@ -1,0 +1,58 @@
+package com.example.test_bosta_task.data.di
+
+import com.example.test_bosta_task.BuildConfig
+import com.example.test_bosta_task.data.services.GameApiService
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(): OkHttpClient {
+        val logging = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        return OkHttpClient.Builder()
+            .addInterceptor(logging)
+            .addInterceptor { chain ->
+                val original = chain.request()
+                val originalUrl = original.url
+
+                val newUrl = originalUrl.newBuilder()
+                    .addQueryParameter("key", BuildConfig.RAWG_API_KEY)
+                    .build()
+
+                val newRequest = original.newBuilder()
+                    .url(newUrl)
+                    .build()
+
+                chain.proceed(newRequest)
+            }
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(client: OkHttpClient): Retrofit =
+        Retrofit.Builder()
+            .baseUrl("https://api.rawg.io/api/")
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+    @Provides
+    @Singleton
+    fun provideGameApiService(retrofit: Retrofit): GameApiService =
+        retrofit.create(GameApiService::class.java)
+
+}
