@@ -36,6 +36,7 @@ class HomeViewModel @Inject constructor(
             is HomeEvent.LoadData -> loadData()
             is HomeEvent.Retry -> loadData()
             is HomeEvent.LoadNextPage -> loadNextPage()
+            is HomeEvent.SearchQueryChanged -> updateSearchQuery(event.query)
             is HomeEvent.SelectGenre -> selectGenre(event.genreId)
         }
     }
@@ -63,7 +64,8 @@ class HomeViewModel @Inject constructor(
                             screenState = ScreenState.Success,
                             genres = genres,
                             allGames = gamesResult.data,
-                            games = gamesResult.data,
+                            games = filterGames(gamesResult.data, state.selectedGenreId, state.searchQuery),
+                            emptyMessage = emptyMessage(state.searchQuery, state.selectedGenreId),
                             currentPage = 1,
                             hasMorePages = gamesResult.data.size >= PAGE_SIZE
                         )
@@ -96,7 +98,8 @@ class HomeViewModel @Inject constructor(
                         val updatedAllGames = state.allGames + result.data
                         state.copy(
                             allGames = updatedAllGames,
-                            games = filterGames(updatedAllGames, state.selectedGenreId),
+                            games = filterGames(updatedAllGames, state.selectedGenreId, state.searchQuery),
+                            emptyMessage = emptyMessage(state.searchQuery, state.selectedGenreId),
                             currentPage = nextPage,
                             isLoadingMore = false,
                             hasMorePages = result.data.size >= PAGE_SIZE
@@ -110,21 +113,41 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun selectGenre(genreId: Int?) {
+    private fun updateSearchQuery(query: String) {
         _uiState.update { state ->
             state.copy(
-                selectedGenreId = genreId,
-                games = filterGames(state.allGames, genreId)
+                searchQuery = query,
+                games = filterGames(state.allGames, state.selectedGenreId, query),
+                emptyMessage = emptyMessage(query, state.selectedGenreId)
             )
         }
     }
 
-    private fun filterGames(allGames: List<Game>, genreId: Int?): List<Game> {
-        return if (genreId == null) {
-            allGames
-        } else {
-            allGames.filter { it.genreIds.contains(genreId) }
+    private fun selectGenre(genreId: Int?) {
+        _uiState.update { state ->
+            state.copy(
+                selectedGenreId = genreId,
+                games = filterGames(state.allGames, genreId, state.searchQuery),
+                emptyMessage = emptyMessage(state.searchQuery, genreId)
+            )
         }
+    }
+
+    private fun emptyMessage(query: String, genreId: Int?): String = when {
+        query.isNotBlank() -> "No games match your search"
+        genreId != null -> "No games found in this category"
+        else -> "No games found"
+    }
+
+    private fun filterGames(allGames: List<Game>, genreId: Int?, query: String): List<Game> {
+        var result = allGames
+        if (genreId != null) {
+            result = result.filter { it.genreIds.contains(genreId) }
+        }
+        if (query.isNotBlank()) {
+            result = result.filter { it.name.contains(query, ignoreCase = true) }
+        }
+        return result
     }
 
     companion object {

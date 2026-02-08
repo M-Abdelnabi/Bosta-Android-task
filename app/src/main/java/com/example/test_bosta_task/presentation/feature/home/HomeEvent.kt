@@ -4,5 +4,6 @@ sealed interface HomeEvent {
     data object LoadData : HomeEvent
     data object Retry : HomeEvent
     data object LoadNextPage : HomeEvent
+    data class SearchQueryChanged(val query: String) : HomeEvent
     data class SelectGenre(val genreId: Int?) : HomeEvent
 }

@@ -15,6 +15,8 @@ data class HomeUiState(
     val allGames: List<Game> = emptyList(),
     val games: List<Game> = emptyList(),
     val selectedGenreId: Int? = null,
+    val searchQuery: String = "",
+    val emptyMessage: String = "No games found",
     val currentPage: Int = 1,
     val isLoadingMore: Boolean = false,
     val hasMorePages: Boolean = true

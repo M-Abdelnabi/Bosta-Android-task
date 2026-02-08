@@ -14,8 +14,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +97,25 @@ private fun HomeScreenContent(
                         color = Title,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 24.dp, start = 16.dp)
+                    )
+
+                    OutlinedTextField(
+                        value = uiState.searchQuery,
+                        onValueChange = { onEvent(HomeEvent.SearchQueryChanged(it)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        placeholder = { Text("Search games...") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (uiState.searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { onEvent(HomeEvent.SearchQueryChanged("")) }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp)
                     )
 
                     Text(
@@ -169,7 +195,7 @@ private fun HomeScreenContent(
                     if (uiState.games.isEmpty() && !uiState.isLoadingMore) {
                         item {
                             Text(
-                                text = "No games found",
+                                text = uiState.emptyMessage,
                                 color = Body,
                                 modifier = Modifier.padding(16.dp)
                             )
