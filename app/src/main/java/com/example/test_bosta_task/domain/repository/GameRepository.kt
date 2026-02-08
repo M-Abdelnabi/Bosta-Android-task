@@ -1,8 +1,8 @@
 package com.example.test_bosta_task.domain.repository
 
-import com.example.test_bosta_task.domain.entity.Game
-import com.example.test_bosta_task.domain.entity.GameDetails
-import com.example.test_bosta_task.domain.entity.Genre
+import com.example.test_bosta_task.domain.model.Game
+import com.example.test_bosta_task.domain.model.GameDetails
+import com.example.test_bosta_task.domain.model.Genre
 import com.example.test_bosta_task.domain.model.Resource
 
 interface GameRepository {

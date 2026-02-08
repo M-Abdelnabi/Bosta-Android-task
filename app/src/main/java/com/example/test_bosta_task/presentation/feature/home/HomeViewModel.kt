@@ -4,10 +4,10 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.test_bosta_task.R
-import com.example.test_bosta_task.domain.entity.Game
+import com.example.test_bosta_task.domain.model.Game
 import com.example.test_bosta_task.domain.model.Resource
-import com.example.test_bosta_task.domain.usecases.GetGamesUseCase
-import com.example.test_bosta_task.domain.usecases.GetGenresUseCase
+import com.example.test_bosta_task.domain.usecase.GetGamesUseCase
+import com.example.test_bosta_task.domain.usecase.GetGenresUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async

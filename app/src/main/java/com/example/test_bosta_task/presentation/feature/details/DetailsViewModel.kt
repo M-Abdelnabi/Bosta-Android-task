@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.test_bosta_task.domain.model.Resource
-import com.example.test_bosta_task.domain.usecases.GetGameDetailsUseCase
+import com.example.test_bosta_task.domain.usecase.GetGameDetailsUseCase
 import com.example.test_bosta_task.presentation.navigation.Details
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

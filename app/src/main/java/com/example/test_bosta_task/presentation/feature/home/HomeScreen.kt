@@ -38,8 +38,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.test_bosta_task.R
-import com.example.test_bosta_task.domain.entity.Game
-import com.example.test_bosta_task.domain.entity.Genre
+import com.example.test_bosta_task.domain.model.Game
+import com.example.test_bosta_task.domain.model.Genre
 import com.example.test_bosta_task.presentation.components.GameCard
 import com.example.test_bosta_task.presentation.components.GenreChip
 import com.example.test_bosta_task.presentation.components.NetworkError

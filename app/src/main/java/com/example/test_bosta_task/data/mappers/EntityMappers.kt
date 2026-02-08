@@ -4,8 +4,8 @@ import com.example.test_bosta_task.data.source.local.entity.GameEntity
 import com.example.test_bosta_task.data.source.local.entity.GenreEntity
 import com.example.test_bosta_task.data.source.remote.dto.GameDto
 import com.example.test_bosta_task.data.source.remote.dto.GenreDto
-import com.example.test_bosta_task.domain.entity.Game
-import com.example.test_bosta_task.domain.entity.Genre
+import com.example.test_bosta_task.domain.model.Game
+import com.example.test_bosta_task.domain.model.Genre
 
 fun GameDto.toEntity(): GameEntity {
     return GameEntity(

@@ -4,10 +4,10 @@ import com.example.test_bosta_task.data.source.remote.dto.GameDetailsDto
 import com.example.test_bosta_task.data.source.remote.dto.GameDto
 import com.example.test_bosta_task.data.source.remote.dto.GenreDto
 import com.example.test_bosta_task.data.source.remote.dto.ShortScreenshotDto
-import com.example.test_bosta_task.domain.entity.Game
-import com.example.test_bosta_task.domain.entity.GameDetails
-import com.example.test_bosta_task.domain.entity.Genre
-import com.example.test_bosta_task.domain.entity.ShortScreenshot
+import com.example.test_bosta_task.domain.model.Game
+import com.example.test_bosta_task.domain.model.GameDetails
+import com.example.test_bosta_task.domain.model.Genre
+import com.example.test_bosta_task.domain.model.ShortScreenshot
 
 fun GameDto.toDomain(): Game {
     return Game(

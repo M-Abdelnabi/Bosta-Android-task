@@ -5,9 +5,9 @@ import com.example.test_bosta_task.data.mappers.toEntity
 import com.example.test_bosta_task.data.source.local.LocalDataSource
 import com.example.test_bosta_task.data.source.remote.RemoteDataSource
 import com.example.test_bosta_task.data.utils.safeApiCall
-import com.example.test_bosta_task.domain.entity.Game
-import com.example.test_bosta_task.domain.entity.GameDetails
-import com.example.test_bosta_task.domain.entity.Genre
+import com.example.test_bosta_task.domain.model.Game
+import com.example.test_bosta_task.domain.model.GameDetails
+import com.example.test_bosta_task.domain.model.Genre
 import com.example.test_bosta_task.domain.model.DataError
 import com.example.test_bosta_task.domain.model.Resource
 import com.example.test_bosta_task.domain.repository.GameRepository

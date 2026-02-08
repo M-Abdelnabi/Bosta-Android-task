@@ -2,8 +2,8 @@ package com.example.test_bosta_task.presentation.feature.home
 
 import androidx.annotation.StringRes
 import com.example.test_bosta_task.R
-import com.example.test_bosta_task.domain.entity.Game
-import com.example.test_bosta_task.domain.entity.Genre
+import com.example.test_bosta_task.domain.model.Game
+import com.example.test_bosta_task.domain.model.Genre
 
 sealed interface ScreenState {
     data object Loading : ScreenState
