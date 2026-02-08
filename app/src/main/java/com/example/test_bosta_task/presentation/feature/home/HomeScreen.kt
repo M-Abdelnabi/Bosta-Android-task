@@ -9,14 +9,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -124,27 +130,74 @@ private fun HomeScreenContent(
                     )
                 }
 
-                if (uiState.games.isEmpty()) {
-                    Text(
-                        text = "No games found",
-                        color = Body,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                val listState = rememberLazyListState()
+
+                LaunchedEffect(listState) {
+                    snapshotFlow {
+                        val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                        val totalItems = listState.layoutInfo.totalItemsCount
+                        lastVisibleItem >= totalItems - 3 && totalItems > 0
+                    }.distinctUntilChanged()
+                        .collect { nearEnd ->
+                            if (nearEnd) onEvent(HomeEvent.LoadNextPage)
+                        }
+                }
+
+                LaunchedEffect(
+                    uiState.selectedGenreId,
+                    uiState.currentPage,
+                    uiState.games.size,
+                    uiState.hasMorePages,
+                    uiState.isLoadingMore
+                ) {
+                    if (
+                        uiState.selectedGenreId != null &&
+                        uiState.games.isEmpty() &&
+                        uiState.hasMorePages &&
+                        !uiState.isLoadingMore
                     ) {
-                        items(uiState.games) { game ->
-                            GameCard(
-                                imageUrl = game.backgroundImage ?: "",
-                                name = game.name,
-                                date = game.released ?: "Unknown date",
-                                rating = game.rating,
-                                onClick = { onGameClick(game.id) }
+                        onEvent(HomeEvent.LoadNextPage)
+                    }
+                }
+
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (uiState.games.isEmpty() && !uiState.isLoadingMore) {
+                        item {
+                            Text(
+                                text = "No games found",
+                                color = Body,
+                                modifier = Modifier.padding(16.dp)
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+                    }
+
+                    items(
+                        items = uiState.games,
+                        key = { it.id }
+                    ) { game ->
+                        GameCard(
+                            imageUrl = game.backgroundImage ?: "",
+                            name = game.name,
+                            date = game.released ?: "Unknown date",
+                            rating = game.rating,
+                            onClick = { onGameClick(game.id) }
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
+                    if (uiState.isLoadingMore) {
+                        item {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                                    .wrapContentWidth(Alignment.CenterHorizontally)
+                            )
                         }
                     }
                 }

@@ -14,5 +14,8 @@ data class HomeUiState(
     val genres: List<Genre> = emptyList(),
     val allGames: List<Game> = emptyList(),
     val games: List<Game> = emptyList(),
-    val selectedGenreId: Int? = null
+    val selectedGenreId: Int? = null,
+    val currentPage: Int = 1,
+    val isLoadingMore: Boolean = false,
+    val hasMorePages: Boolean = true
 )
