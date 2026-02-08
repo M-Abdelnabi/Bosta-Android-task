@@ -4,8 +4,9 @@ import com.example.test_bosta_task.data.source.remote.dto.GameDetailsDto
 import com.example.test_bosta_task.data.source.remote.dto.GamesResponse
 import com.example.test_bosta_task.data.source.remote.dto.GenresResponse
 import com.example.test_bosta_task.data.source.remote.service.GameApiService
+import javax.inject.Inject
 
-class GameRemoteDataSourceImpl(
+class GameRemoteDataSourceImpl @Inject constructor(
     private val gameApiService: GameApiService
 ) : GameRemoteDataSource {
 
