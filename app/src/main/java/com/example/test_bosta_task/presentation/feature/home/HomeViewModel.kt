@@ -1,7 +1,9 @@
 package com.example.test_bosta_task.presentation.feature.home
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.test_bosta_task.R
 import com.example.test_bosta_task.domain.entity.Game
 import com.example.test_bosta_task.domain.model.Resource
 import com.example.test_bosta_task.domain.usecases.GetGamesUseCase
@@ -65,7 +67,7 @@ class HomeViewModel @Inject constructor(
                             genres = genres,
                             allGames = gamesResult.data,
                             games = filterGames(gamesResult.data, state.selectedGenreId, state.searchQuery),
-                            emptyMessage = emptyMessage(state.searchQuery, state.selectedGenreId),
+                            emptyMessageRes = emptyMessageRes(state.searchQuery, state.selectedGenreId),
                             currentPage = 1,
                             hasMorePages = gamesResult.data.size >= PAGE_SIZE
                         )
@@ -99,7 +101,7 @@ class HomeViewModel @Inject constructor(
                         state.copy(
                             allGames = updatedAllGames,
                             games = filterGames(updatedAllGames, state.selectedGenreId, state.searchQuery),
-                            emptyMessage = emptyMessage(state.searchQuery, state.selectedGenreId),
+                            emptyMessageRes = emptyMessageRes(state.searchQuery, state.selectedGenreId),
                             currentPage = nextPage,
                             isLoadingMore = false,
                             hasMorePages = result.data.size >= PAGE_SIZE
@@ -118,7 +120,7 @@ class HomeViewModel @Inject constructor(
             state.copy(
                 searchQuery = query,
                 games = filterGames(state.allGames, state.selectedGenreId, query),
-                emptyMessage = emptyMessage(query, state.selectedGenreId)
+                emptyMessageRes = emptyMessageRes(query, state.selectedGenreId)
             )
         }
     }
@@ -128,15 +130,16 @@ class HomeViewModel @Inject constructor(
             state.copy(
                 selectedGenreId = genreId,
                 games = filterGames(state.allGames, genreId, state.searchQuery),
-                emptyMessage = emptyMessage(state.searchQuery, genreId)
+                emptyMessageRes = emptyMessageRes(state.searchQuery, genreId)
             )
         }
     }
 
-    private fun emptyMessage(query: String, genreId: Int?): String = when {
-        query.isNotBlank() -> "No games match your search"
-        genreId != null -> "No games found in this category"
-        else -> "No games found"
+    @StringRes
+    private fun emptyMessageRes(query: String, genreId: Int?): Int = when {
+        query.isNotBlank() -> R.string.empty_no_search_results
+        genreId != null -> R.string.empty_no_category_results
+        else -> R.string.empty_no_games
     }
 
     private fun filterGames(allGames: List<Game>, genreId: Int?, query: String): List<Game> {

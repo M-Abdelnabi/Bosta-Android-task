@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -126,7 +127,7 @@ private fun DetailsScreenContent(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.navigate_back),
                                 tint = Color.White
                             )
                         }
@@ -148,7 +149,7 @@ private fun DetailsScreenContent(
                             game.rating?.let { rating ->
                                 Icon(
                                     painter = painterResource(id = R.drawable.rating_star),
-                                    contentDescription = "Rating",
+                                    contentDescription = stringResource(R.string.content_description_rating),
                                     modifier = Modifier.size(16.dp),
                                     tint = Color.Unspecified
                                 )
@@ -194,7 +195,7 @@ private fun DetailsScreenContent(
                             if (description.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(20.dp))
                                 Text(
-                                    text = "About",
+                                    text = stringResource(R.string.about),
                                     style = MaterialTheme.typography.titleLarge,
                                     color = Title,
                                     fontWeight = FontWeight.SemiBold

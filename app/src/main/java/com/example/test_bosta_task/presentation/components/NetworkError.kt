@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -42,11 +43,11 @@ fun NetworkError(
                 .height(80.dp)
                 .padding(bottom = 16.dp),
             painter = painterResource(R.drawable.img_lost_connection),
-            contentDescription = "Network Error",
+            contentDescription = stringResource(R.string.network_error),
         )
 
         Text(
-            text = "Oops! It looks like you're offline.",
+            text = stringResource(R.string.error_offline_title),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = Title,
@@ -54,7 +55,7 @@ fun NetworkError(
             style = Typography.bodyLarge
         )
         Text(
-            text = "Please, Check your connection and try again",
+            text = stringResource(R.string.error_offline_body),
             fontSize = 16.sp,
             color = Body,
             fontWeight = FontWeight.Bold,
@@ -70,7 +71,7 @@ fun NetworkError(
             )
         ) {
             Text(
-                text = "Retry",
+                text = stringResource(R.string.retry),
                 fontSize = 16.sp,
                 color = Title,
                 fontWeight = FontWeight.Bold,

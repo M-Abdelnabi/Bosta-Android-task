@@ -32,10 +32,12 @@ import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.test_bosta_task.R
 import com.example.test_bosta_task.domain.entity.Game
 import com.example.test_bosta_task.domain.entity.Genre
 import com.example.test_bosta_task.presentation.components.GameCard
@@ -92,7 +94,7 @@ private fun HomeScreenContent(
                         .padding(top = 32.dp)
                 ) {
                     Text(
-                        text = "Bosta Games",
+                        text = stringResource(R.string.home_title),
                         style = MaterialTheme.typography.headlineLarge,
                         color = Title,
                         fontWeight = FontWeight.Bold,
@@ -105,12 +107,12 @@ private fun HomeScreenContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
-                        placeholder = { Text("Search games...") },
+                        placeholder = { Text(stringResource(R.string.search_placeholder)) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         trailingIcon = {
                             if (uiState.searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { onEvent(HomeEvent.SearchQueryChanged("")) }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.search_clear))
                                 }
                             }
                         },
@@ -119,7 +121,7 @@ private fun HomeScreenContent(
                     )
 
                     Text(
-                        text = "Categories",
+                        text = stringResource(R.string.categories_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = Title,
                         modifier = Modifier.padding(top = 24.dp, start = 16.dp)
@@ -133,7 +135,7 @@ private fun HomeScreenContent(
                     ) {
                         item {
                             GenreChip(
-                                name = "All",
+                                name = stringResource(R.string.genre_all),
                                 isSelected = uiState.selectedGenreId == null,
                                 onClick = { onEvent(HomeEvent.SelectGenre(null)) }
                             )
@@ -141,7 +143,7 @@ private fun HomeScreenContent(
 
                         items(uiState.genres) { genre ->
                             GenreChip(
-                                name = genre.name ?: "Unknown",
+                                name = genre.name ?: stringResource(R.string.genre_unknown),
                                 isSelected = uiState.selectedGenreId == genre.id,
                                 onClick = { onEvent(HomeEvent.SelectGenre(genre.id)) }
                             )
@@ -149,7 +151,7 @@ private fun HomeScreenContent(
                     }
 
                     Text(
-                        text = "Games",
+                        text = stringResource(R.string.games_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = Title,
                         modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp)
@@ -195,7 +197,7 @@ private fun HomeScreenContent(
                     if (uiState.games.isEmpty() && !uiState.isLoadingMore) {
                         item {
                             Text(
-                                text = uiState.emptyMessage,
+                                text = stringResource(uiState.emptyMessageRes),
                                 color = Body,
                                 modifier = Modifier.padding(16.dp)
                             )
@@ -209,7 +211,7 @@ private fun HomeScreenContent(
                         GameCard(
                             imageUrl = game.backgroundImage ?: "",
                             name = game.name,
-                            date = game.released ?: "Unknown date",
+                            date = game.released ?: stringResource(R.string.unknown_date),
                             rating = game.rating,
                             onClick = { onGameClick(game.id) }
                         )

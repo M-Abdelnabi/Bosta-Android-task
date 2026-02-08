@@ -1,5 +1,7 @@
 package com.example.test_bosta_task.presentation.feature.home
 
+import androidx.annotation.StringRes
+import com.example.test_bosta_task.R
 import com.example.test_bosta_task.domain.entity.Game
 import com.example.test_bosta_task.domain.entity.Genre
 
@@ -16,7 +18,7 @@ data class HomeUiState(
     val games: List<Game> = emptyList(),
     val selectedGenreId: Int? = null,
     val searchQuery: String = "",
-    val emptyMessage: String = "No games found",
+    @StringRes val emptyMessageRes: Int = R.string.empty_no_games,
     val currentPage: Int = 1,
     val isLoadingMore: Boolean = false,
     val hasMorePages: Boolean = true

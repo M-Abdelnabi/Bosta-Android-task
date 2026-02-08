@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.test_bosta_task.R
@@ -37,7 +38,7 @@ fun LoadingIcon(
 
     Icon(
         imageVector = ImageVector.vectorResource(icon),
-        contentDescription = "Loading",
+        contentDescription = stringResource(R.string.loading),
         modifier = modifier.rotate(rotation),
         tint = color
     )

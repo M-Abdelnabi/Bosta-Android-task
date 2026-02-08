@@ -9,10 +9,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.test_bosta_task.R
 import com.example.test_bosta_task.presentation.theme.Background
 import com.example.test_bosta_task.presentation.theme.Title
 import com.example.test_bosta_task.presentation.theme.Typography
@@ -33,7 +35,7 @@ fun PageLoadingPlaceHolder(
                 .padding(bottom = 8.dp),
         )
         Text(
-            text = "Loading...",
+            text = stringResource(R.string.loading),
             fontSize = 16.sp,
             color = Title,
             textAlign = TextAlign.Center,

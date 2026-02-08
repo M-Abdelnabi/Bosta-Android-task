@@ -22,6 +22,7 @@ android {
 
         // Get API key from local.properties or use empty string
         buildConfigField("String", "RAWG_API_KEY", "\"${getApiKey()}\"")
+        buildConfigField("String", "BASE_URL", "\"https://api.rawg.io/api/\"")
     }
 
     buildTypes {
