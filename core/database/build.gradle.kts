@@ -11,4 +11,6 @@ android {
 
 dependencies {
     implementation(libs.gson)
+
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }
