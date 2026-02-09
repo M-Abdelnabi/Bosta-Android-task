@@ -73,7 +73,8 @@ class GameRepositoryImplTest {
                     backgroundImage = null,
                     rating = 3.0,
                     genreIds = "1,2",
-                    released = "2019-01-01"
+                    released = "2019-01-01",
+                    description = null
                 )
             )
         }
@@ -157,6 +158,29 @@ class GameRepositoryImplTest {
     }
 
     @Test
+    fun getGameDetails_returnsCached_whenCachedHasDescription() = runTest {
+        val local = FakeLocalDataSource().apply {
+            cachedGameById = GameEntity(
+                id = 7,
+                name = "Cached Details",
+                backgroundImage = null,
+                rating = 4.1,
+                genreIds = "2",
+                released = "2020-03-03",
+                description = "Cached description"
+            )
+        }
+        val remote = FakeRemoteDataSource()
+        val repository = GameRepositoryImpl(local, remote)
+
+        val result = repository.getGameDetails(7)
+
+        assertTrue(result is Resource.Success)
+        val details = (result as Resource.Success).data
+        assertEquals("Cached description", details.description)
+    }
+
+    @Test
     fun getGames_returnsError_whenNetworkFailsAndCacheEmpty() = runTest {
         val local = FakeLocalDataSource()
         val remote = FakeRemoteDataSource().apply {
@@ -176,6 +200,7 @@ class GameRepositoryImplTest {
         var cachedGames: List<GameEntity> = emptyList()
         var cachedGenres: List<GenreEntity> = emptyList()
         var clearGamesCalled: Boolean = false
+        var cachedGameById: GameEntity? = null
 
         override suspend fun saveGames(games: List<GameEntity>) {
             savedGames = games
@@ -184,6 +209,8 @@ class GameRepositoryImplTest {
         override suspend fun getAllGames(): List<GameEntity> = cachedGames
 
         override suspend fun getGamesByGenre(genreId: Int): List<GameEntity> = emptyList()
+
+        override suspend fun getGameById(id: Int): GameEntity? = cachedGameById
 
         override suspend fun clearGamesCache() {
             clearGamesCalled = true

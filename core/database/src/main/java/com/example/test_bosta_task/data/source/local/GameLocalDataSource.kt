@@ -8,6 +8,7 @@ interface GameLocalDataSource {
     suspend fun saveGames(games: List<GameEntity>)
     suspend fun getAllGames(): List<GameEntity>
     suspend fun getGamesByGenre(genreId: Int): List<GameEntity>
+    suspend fun getGameById(id: Int): GameEntity?
     suspend fun clearGamesCache()
 
     suspend fun saveGenres(genres: List<GenreEntity>)

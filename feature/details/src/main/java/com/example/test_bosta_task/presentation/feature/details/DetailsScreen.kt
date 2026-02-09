@@ -1,5 +1,8 @@
 package com.example.test_bosta_task.presentation.feature.details
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,9 +52,12 @@ import com.example.test_bosta_task.presentation.theme.Body
 import com.example.test_bosta_task.presentation.theme.Primary
 import com.example.test_bosta_task.presentation.theme.Title
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun DetailsScreen(
     onNavigateBack: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     viewModel: DetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -58,7 +65,9 @@ fun DetailsScreen(
     DetailsScreenContent(
         uiState = uiState,
         onEvent = viewModel::onEvent,
-        onNavigateBack = onNavigateBack
+        onNavigateBack = onNavigateBack,
+        sharedTransitionScope = sharedTransitionScope,
+        animatedVisibilityScope = animatedVisibilityScope
     )
 }
 
@@ -67,7 +76,9 @@ fun DetailsScreen(
 private fun DetailsScreenContent(
     uiState: DetailsScreenState,
     onEvent: (DetailsEvent) -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     Column(
         modifier = Modifier
@@ -88,6 +99,21 @@ private fun DetailsScreenContent(
 
             is DetailsScreenState.Success -> {
                 val game = uiState.game
+                val imageModifier = if (
+                    sharedTransitionScope != null &&
+                    animatedVisibilityScope != null
+                ) {
+                    with(sharedTransitionScope) {
+                        Modifier.sharedElement(
+                            sharedContentState = rememberSharedContentState(
+                                key = "game-image-${game.id}"
+                            ),
+                            animatedVisibilityScope = animatedVisibilityScope
+                        )
+                    }
+                } else {
+                    Modifier
+                }
 
                 Column(
                     modifier = Modifier
@@ -102,7 +128,7 @@ private fun DetailsScreenContent(
                         AsyncImage(
                             model = game.backgroundImage,
                             contentDescription = game.name,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = imageModifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
 
@@ -193,23 +219,32 @@ private fun DetailsScreenContent(
                             }
                         }
 
-                        game.description?.let { description ->
-                            if (description.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(20.dp))
-                                Text(
-                                    text = stringResource(R.string.about),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = Title,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = description,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Body,
-                                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-                                )
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Text(
+                            text = stringResource(R.string.about),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Title,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        val description = game.description
+                        if (uiState.isDescriptionLoading) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp),
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                CircularProgressIndicator()
                             }
+                        } else if (!description.isNullOrBlank()) {
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Body,
+                                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(32.dp))

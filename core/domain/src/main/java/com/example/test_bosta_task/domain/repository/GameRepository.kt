@@ -16,6 +16,7 @@ interface GameRepository {
     ): Resource<List<Game>>
 
     suspend fun getGameDetails(id: Int): Resource<GameDetails>
+    suspend fun getCachedGameDetails(id: Int): GameDetails?
 
     suspend fun getGenres(
         page: Int? = null,

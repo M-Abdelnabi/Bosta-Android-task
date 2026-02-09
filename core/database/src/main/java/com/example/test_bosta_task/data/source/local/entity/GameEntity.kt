@@ -11,5 +11,6 @@ data class GameEntity(
     val backgroundImage: String?,
     val rating: Double?,
     val genreIds: String?,
-    val released: String?
+    val released: String?,
+    val description: String? = null
 )

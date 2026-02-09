@@ -37,6 +37,8 @@ import com.example.test_bosta_task.presentation.theme.Test_bosta_taskTheme
 
 @Composable
 fun GameCard(
+    modifier: Modifier = Modifier,
+    imageModifier: Modifier = Modifier,
     imageUrl: String,
     name: String,
     date: String,
@@ -44,7 +46,7 @@ fun GameCard(
     onClick: () -> Unit = {}
 ) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(216.dp)
             .clickable { onClick() },
@@ -55,7 +57,7 @@ fun GameCard(
             AsyncImage(
                 model = imageUrl,
                 contentDescription = name,
-                modifier = Modifier.fillMaxSize(),
+                modifier = imageModifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
 

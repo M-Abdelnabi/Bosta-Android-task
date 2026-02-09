@@ -1,5 +1,8 @@
 package com.example.test_bosta_task.presentation.feature.home
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,10 +50,13 @@ import com.example.test_bosta_task.presentation.theme.Body
 import com.example.test_bosta_task.presentation.theme.Test_bosta_taskTheme
 import com.example.test_bosta_task.presentation.theme.Title
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onGameClick: (Int) -> Unit = {},
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -59,16 +65,21 @@ fun HomeScreen(
         modifier = modifier,
         uiState = uiState,
         onEvent = viewModel::onEvent,
-        onGameClick = onGameClick
+        onGameClick = onGameClick,
+        sharedTransitionScope = sharedTransitionScope,
+        animatedVisibilityScope = animatedVisibilityScope
     )
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun HomeScreenContent(
     modifier: Modifier = Modifier,
     uiState: HomeUiState,
     onEvent: (HomeEvent) -> Unit,
-    onGameClick: (Int) -> Unit = {}
+    onGameClick: (Int) -> Unit = {},
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     Column(
         modifier = modifier
@@ -197,11 +208,28 @@ private fun HomeScreenContent(
                         items = uiState.games,
                         key = { it.id }
                     ) { game ->
+                        val imageModifier = if (
+                            sharedTransitionScope != null &&
+                            animatedVisibilityScope != null
+                        ) {
+                            with(sharedTransitionScope) {
+                                Modifier.sharedElement(
+                                    sharedContentState = rememberSharedContentState(
+                                        key = "game-image-${game.id}"
+                                    ),
+                                    animatedVisibilityScope = animatedVisibilityScope
+                                )
+                            }
+                        } else {
+                            Modifier
+                        }
+
                         GameCard(
                             imageUrl = game.backgroundImage ?: "",
                             name = game.name,
                             date = game.released ?: stringResource(R.string.unknown_date),
                             rating = game.rating,
+                            imageModifier = imageModifier,
                             onClick = { onGameClick(game.id) }
                         )
                         Spacer(modifier = Modifier.height(12.dp))

@@ -18,6 +18,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE genreIds LIKE '%' || :genreId || '%' ORDER BY name ASC")
     suspend fun getGamesByGenre(genreId: String): List<GameEntity>
 
+    @Query("SELECT * FROM games WHERE id = :id LIMIT 1")
+    suspend fun getGameById(id: Int): GameEntity?
+
     @Query("DELETE FROM games")
     suspend fun clearAllGames()
 }

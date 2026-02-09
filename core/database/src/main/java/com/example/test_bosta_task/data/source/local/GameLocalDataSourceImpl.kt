@@ -23,6 +23,10 @@ class GameLocalDataSourceImpl @Inject constructor(
         return gameDao.getGamesByGenre(genreId.toString())
     }
 
+    override suspend fun getGameById(id: Int): GameEntity? {
+        return gameDao.getGameById(id)
+    }
+
     override suspend fun clearGamesCache() {
         gameDao.clearAllGames()
     }

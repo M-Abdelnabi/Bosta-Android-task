@@ -1,6 +1,7 @@
 package com.example.test_bosta_task.data.repository
 
 import com.example.test_bosta_task.data.mappers.toDomain
+import com.example.test_bosta_task.data.mappers.toDetailsDomain
 import com.example.test_bosta_task.data.mappers.toEntity
 import com.example.test_bosta_task.data.source.local.GameLocalDataSource
 import com.example.test_bosta_task.data.source.remote.GameRemoteDataSource
@@ -49,9 +50,29 @@ class GameRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getGameDetails(id: Int): Resource<GameDetails> {
-        return safeApiCall {
+        val cachedGame = localDataSource.getGameById(id)
+        if (cachedGame != null && !cachedGame.description.isNullOrBlank()) {
+            return Resource.Success(cachedGame.toDetailsDomain())
+        }
+
+        val networkResult = safeApiCall {
             remoteDataSource.getGameDetails(id).toDomain()
         }
+
+        if (networkResult is Resource.Success) {
+            localDataSource.saveGames(listOf(networkResult.data.toEntity(previous = cachedGame)))
+            return networkResult
+        }
+
+        if (cachedGame != null) {
+            return Resource.Success(cachedGame.toDetailsDomain())
+        }
+
+        return networkResult
+    }
+
+    override suspend fun getCachedGameDetails(id: Int): GameDetails? {
+        return localDataSource.getGameById(id)?.toDetailsDomain()
     }
 
     override suspend fun getGenres(
