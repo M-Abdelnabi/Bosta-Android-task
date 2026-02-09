@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.test_bosta_task.core.ui.R
-import com.example.test_bosta_task.domain.model.Game
 import com.example.test_bosta_task.domain.model.Resource
 import com.example.test_bosta_task.domain.usecase.GetGamesUseCase
 import com.example.test_bosta_task.domain.usecase.GetGenresUseCase
@@ -46,10 +45,18 @@ class HomeViewModel @Inject constructor(
     private fun loadData() {
         paginationJob?.cancel()
         viewModelScope.launch {
+            val currentState = _uiState.value
             _uiState.update { it.copy(screenState = ScreenState.Loading) }
 
             val genresDeferred = async { getGenresUseCase() }
-            val gamesDeferred = async { getGamesUseCase(page = 1, pageSize = PAGE_SIZE) }
+            val gamesDeferred = async {
+                getGamesUseCase(
+                    page = 1,
+                    pageSize = PAGE_SIZE,
+                    search = currentState.searchQuery.ifBlank { null },
+                    genres = currentState.selectedGenreId?.toString()
+                )
+            }
 
             val genresResult = genresDeferred.await()
             val gamesResult = gamesDeferred.await()
@@ -66,7 +73,7 @@ class HomeViewModel @Inject constructor(
                             screenState = ScreenState.Success,
                             genres = genres,
                             allGames = gamesResult.data,
-                            games = filterGames(gamesResult.data, state.selectedGenreId, state.searchQuery),
+                            games = gamesResult.data,
                             emptyMessageRes = emptyMessageRes(state.searchQuery, state.selectedGenreId),
                             currentPage = 1,
                             hasMorePages = gamesResult.data.size >= PAGE_SIZE
@@ -94,20 +101,26 @@ class HomeViewModel @Inject constructor(
             _uiState.update { it.copy(isLoadingMore = true) }
 
             val nextPage = currentState.currentPage + 1
-            when (val result = getGamesUseCase(page = nextPage, pageSize = PAGE_SIZE)) {
+            when (
+                val result = getGamesUseCase(
+                    page = nextPage,
+                    pageSize = PAGE_SIZE,
+                    search = currentState.searchQuery.ifBlank { null },
+                    genres = currentState.selectedGenreId?.toString()
+                )
+            ) {
                 is Resource.Success -> {
                     _uiState.update { state ->
                         val updatedAllGames = state.allGames + result.data
                         state.copy(
                             allGames = updatedAllGames,
-                            games = filterGames(updatedAllGames, state.selectedGenreId, state.searchQuery),
+                            games = updatedAllGames,
                             emptyMessageRes = emptyMessageRes(state.searchQuery, state.selectedGenreId),
                             currentPage = nextPage,
                             isLoadingMore = false,
                             hasMorePages = result.data.size >= PAGE_SIZE
                         )
                     }
-                    autoLoadMoreIfNeeded()
                 }
                 is Resource.Error -> {
                     _uiState.update { it.copy(isLoadingMore = false) }
@@ -117,37 +130,74 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun updateSearchQuery(query: String) {
+        val shouldReload = query != _uiState.value.searchQuery
         _uiState.update { state ->
             state.copy(
                 searchQuery = query,
-                games = filterGames(state.allGames, state.selectedGenreId, query),
                 emptyMessageRes = emptyMessageRes(query, state.selectedGenreId)
             )
+        }
+        if (shouldReload) {
+            loadGamesFirstPage()
         }
     }
 
     private fun selectGenre(genreId: Int?) {
+        val shouldReload = genreId != _uiState.value.selectedGenreId
         _uiState.update { state ->
             state.copy(
                 selectedGenreId = genreId,
-                games = filterGames(state.allGames, genreId, state.searchQuery),
                 emptyMessageRes = emptyMessageRes(state.searchQuery, genreId)
             )
         }
-        autoLoadMoreIfNeeded()
+        if (shouldReload) {
+            loadGamesFirstPage()
+        }
     }
 
-    private fun autoLoadMoreIfNeeded() {
-        val state = _uiState.value
-        if (
-            state.selectedGenreId != null &&
-            state.searchQuery.isBlank() &&
-            state.games.isEmpty() &&
-            state.hasMorePages &&
-            !state.isLoadingMore &&
-            state.screenState is ScreenState.Success
-        ) {
-            loadNextPage()
+    private fun loadGamesFirstPage() {
+        val currentState = _uiState.value
+        paginationJob?.cancel()
+        paginationJob = viewModelScope.launch {
+            val keepContentVisible = currentState.screenState is ScreenState.Success
+            if (keepContentVisible) {
+                _uiState.update { it.copy(isLoadingMore = true) }
+            } else {
+                _uiState.update { it.copy(screenState = ScreenState.Loading, isLoadingMore = false) }
+            }
+            when (
+                val result = getGamesUseCase(
+                    page = 1,
+                    pageSize = PAGE_SIZE,
+                    search = currentState.searchQuery.ifBlank { null },
+                    genres = currentState.selectedGenreId?.toString()
+                )
+            ) {
+                is Resource.Success -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            screenState = ScreenState.Success,
+                            allGames = result.data,
+                            games = result.data,
+                            currentPage = 1,
+                            hasMorePages = result.data.size >= PAGE_SIZE,
+                            isLoadingMore = false,
+                            emptyMessageRes = emptyMessageRes(state.searchQuery, state.selectedGenreId)
+                        )
+                    }
+                }
+                is Resource.Error -> {
+                    if (keepContentVisible) {
+                        _uiState.update { it.copy(isLoadingMore = false) }
+                    } else {
+                        _uiState.update { state ->
+                            state.copy(
+                                screenState = ScreenState.Error(result.error.message)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -156,17 +206,6 @@ class HomeViewModel @Inject constructor(
         query.isNotBlank() -> R.string.empty_no_search_results
         genreId != null -> R.string.empty_no_category_results
         else -> R.string.empty_no_games
-    }
-
-    private fun filterGames(allGames: List<Game>, genreId: Int?, query: String): List<Game> {
-        var result = allGames
-        if (genreId != null) {
-            result = result.filter { it.genreIds.contains(genreId) }
-        }
-        if (query.isNotBlank()) {
-            result = result.filter { it.name.contains(query, ignoreCase = true) }
-        }
-        return result
     }
 
     companion object {
