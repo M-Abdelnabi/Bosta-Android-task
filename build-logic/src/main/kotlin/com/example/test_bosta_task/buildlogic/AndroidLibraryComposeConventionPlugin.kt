@@ -22,6 +22,7 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
                 dependencies.platform(libs.findLibrary("androidx-compose-bom").get())
             )
             dependencies.add("implementation", libs.findLibrary("androidx-compose-ui").get())
+            dependencies.add("implementation", libs.findLibrary("androidx-compose-animation").get())
             dependencies.add("implementation", libs.findLibrary("androidx-compose-ui-graphics").get())
             dependencies.add("implementation", libs.findLibrary("androidx-compose-ui-tooling-preview").get())
             dependencies.add("implementation", libs.findLibrary("androidx-compose-material3").get())
