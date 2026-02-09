@@ -58,6 +58,7 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     HomeScreenContent(
+        modifier = modifier,
         uiState = uiState,
         onEvent = viewModel::onEvent,
         onGameClick = onGameClick
@@ -66,12 +67,13 @@ fun HomeScreen(
 
 @Composable
 private fun HomeScreenContent(
+    modifier: Modifier = Modifier,
     uiState: HomeUiState,
     onEvent: (HomeEvent) -> Unit,
     onGameClick: (Int) -> Unit = {}
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Background)
     ) {
@@ -171,24 +173,7 @@ private fun HomeScreenContent(
                         }
                 }
 
-                LaunchedEffect(
-                    uiState.selectedGenreId,
-                    uiState.currentPage,
-                    uiState.games.size,
-                    uiState.hasMorePages,
-                    uiState.isLoadingMore
-                ) {
-                    if (
-                        uiState.selectedGenreId != null &&
-                        uiState.games.isEmpty() &&
-                        uiState.hasMorePages &&
-                        !uiState.isLoadingMore
-                    ) {
-                        onEvent(HomeEvent.LoadNextPage)
-                    }
-                }
-
-                LazyColumn(
+LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),

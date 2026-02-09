@@ -107,6 +107,7 @@ class HomeViewModel @Inject constructor(
                             hasMorePages = result.data.size >= PAGE_SIZE
                         )
                     }
+                    autoLoadMoreIfNeeded()
                 }
                 is Resource.Error -> {
                     _uiState.update { it.copy(isLoadingMore = false) }
@@ -132,6 +133,21 @@ class HomeViewModel @Inject constructor(
                 games = filterGames(state.allGames, genreId, state.searchQuery),
                 emptyMessageRes = emptyMessageRes(state.searchQuery, genreId)
             )
+        }
+        autoLoadMoreIfNeeded()
+    }
+
+    private fun autoLoadMoreIfNeeded() {
+        val state = _uiState.value
+        if (
+            state.selectedGenreId != null &&
+            state.searchQuery.isBlank() &&
+            state.games.isEmpty() &&
+            state.hasMorePages &&
+            !state.isLoadingMore &&
+            state.screenState is ScreenState.Success
+        ) {
+            loadNextPage()
         }
     }
 
