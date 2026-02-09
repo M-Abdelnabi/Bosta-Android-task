@@ -24,4 +24,6 @@ rootProject.name = "test_bosta_task"
 include(":app")
 include(":core:database")
 include(":core:network")
+include(":core:model")
+include(":core:domain")
  
