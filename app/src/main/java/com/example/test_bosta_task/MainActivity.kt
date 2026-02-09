@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Test_bosta_taskTheme {
                 Scaffold(
-                    modifier = Modifier.Companion.fillMaxSize()
+                    modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
                     val navController = rememberNavController()
                     NavGraph(
