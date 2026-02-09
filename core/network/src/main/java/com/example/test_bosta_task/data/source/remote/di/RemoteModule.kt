@@ -1,6 +1,6 @@
 package com.example.test_bosta_task.data.source.remote.di
 
-import com.example.test_bosta_task.BuildConfig
+import com.example.test_bosta_task.core.network.BuildConfig
 import com.example.test_bosta_task.data.source.remote.GameRemoteDataSource
 import com.example.test_bosta_task.data.source.remote.GameRemoteDataSourceImpl
 import com.example.test_bosta_task.data.source.remote.service.GameApiService

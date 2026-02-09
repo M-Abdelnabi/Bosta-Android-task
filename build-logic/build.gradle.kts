@@ -11,6 +11,8 @@ kotlin {
 dependencies {
     implementation(libs.android.gradle.plugin)
     implementation(libs.kotlin.gradle.plugin)
+    implementation(libs.hilt.gradle.plugin)
+    implementation(libs.ksp.gradle.plugin)
 }
 
 gradlePlugin {
@@ -46,6 +48,10 @@ gradlePlugin {
         register("jvmLibraryConvention") {
             id = "testbosta.jvm.library"
             implementationClass = "com.example.test_bosta_task.buildlogic.JvmLibraryConventionPlugin"
+        }
+        register("androidTestingConvention") {
+            id = "testbosta.android.testing"
+            implementationClass = "com.example.test_bosta_task.buildlogic.AndroidTestingConventionPlugin"
         }
     }
 }
