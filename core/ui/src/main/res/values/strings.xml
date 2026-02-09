@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">test_bosta_task</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Bosta Games</string>
+    <string name="search_placeholder">Search games\u2026</string>
+    <string name="search_clear">Clear search</string>
+    <string name="categories_title">Categories</string>
+    <string name="games_title">Games</string>
+    <string name="genre_all">All</string>
+    <string name="genre_unknown">Unknown</string>
+    <string name="unknown_date">Unknown date</string>
+
+    <!-- Empty States -->
+    <string name="empty_no_games">No games found</string>
+    <string name="empty_no_search_results">No games match your search</string>
+    <string name="empty_no_category_results">No games found in this category</string>
+
+    <!-- Details Screen -->
+    <string name="navigate_back">Back</string>
+    <string name="about">About</string>
+
+    <!-- Components -->
+    <string name="content_description_rating">Rating</string>
+    <string name="loading">Loading\u2026</string>
+
+    <!-- Error -->
+    <string name="network_error">Network Error</string>
+    <string name="error_offline_title">Oops! It looks like you\'re offline.</string>
+    <string name="error_offline_body">Please, check your connection and try again</string>
+    <string name="retry">Retry</string>
+</resources>

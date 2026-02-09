@@ -1,7 +1,7 @@
 package com.example.test_bosta_task.presentation.feature.home
 
 import androidx.annotation.StringRes
-import com.example.test_bosta_task.R
+import com.example.test_bosta_task.core.ui.R
 import com.example.test_bosta_task.domain.model.Game
 import com.example.test_bosta_task.domain.model.Genre
 

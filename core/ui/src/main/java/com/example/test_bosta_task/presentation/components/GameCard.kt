@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.test_bosta_task.R
+import com.example.test_bosta_task.core.ui.R
 import com.example.test_bosta_task.presentation.theme.RatingBox
 import com.example.test_bosta_task.presentation.theme.Test_bosta_taskTheme
 

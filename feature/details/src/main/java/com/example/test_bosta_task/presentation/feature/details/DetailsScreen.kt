@@ -40,7 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.example.test_bosta_task.R
+import com.example.test_bosta_task.core.ui.R
 import com.example.test_bosta_task.presentation.components.NetworkError
 import com.example.test_bosta_task.presentation.components.PageLoadingPlaceHolder
 import com.example.test_bosta_task.presentation.theme.Background

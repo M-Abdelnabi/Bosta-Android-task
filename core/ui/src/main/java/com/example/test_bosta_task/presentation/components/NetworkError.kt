@@ -20,7 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.test_bosta_task.R
+import com.example.test_bosta_task.core.ui.R
 import com.example.test_bosta_task.presentation.theme.Body
 import com.example.test_bosta_task.presentation.theme.Disabled
 import com.example.test_bosta_task.presentation.theme.Primary

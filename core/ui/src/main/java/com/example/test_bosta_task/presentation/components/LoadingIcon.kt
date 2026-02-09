@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.test_bosta_task.R
+import com.example.test_bosta_task.core.ui.R
 import com.example.test_bosta_task.presentation.theme.Title
 
 @Composable
