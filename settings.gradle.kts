@@ -26,4 +26,5 @@ include(":core:database")
 include(":core:network")
 include(":core:model")
 include(":core:domain")
+include(":core:data")
  
