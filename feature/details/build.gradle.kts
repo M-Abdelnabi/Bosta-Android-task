@@ -1,5 +1,6 @@
 plugins {
     id("testbosta.android.feature")
+    id("testbosta.android.testing")
 }
 
 android {
@@ -12,4 +13,5 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(libs.coil.compose)
     implementation(libs.androidx.compose.material.icons.extended)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
