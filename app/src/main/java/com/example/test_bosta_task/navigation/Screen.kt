@@ -1,4 +1,4 @@
-package com.example.test_bosta_task.presentation.navigation
+package com.example.test_bosta_task.navigation
 
 import kotlinx.serialization.Serializable
 
