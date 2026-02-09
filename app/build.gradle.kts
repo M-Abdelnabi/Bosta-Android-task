@@ -1,28 +1,19 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
-
 plugins {
-    alias(libs.plugins.android.application)
+    id("testbosta.android.application")
+    id("testbosta.android.application.compose")
     alias(libs.plugins.hilt.android)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.devtools.ksp)
     alias(libs.plugins.kotlin.serialization)
 }
+
 android {
     namespace = "com.example.test_bosta_task"
-    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.test_bosta_task"
-        minSdk = 26
-        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        // Get API key from local.properties or use empty string
         buildConfigField("String", "RAWG_API_KEY", "\"${getApiKey()}\"")
         buildConfigField("String", "BASE_URL", "\"https://api.rawg.io/api/\"")
     }
@@ -36,20 +27,8 @@ android {
             )
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
     buildFeatures {
-        compose = true
         buildConfig = true
-    }
-}
-
-kotlin {
-    jvmToolchain(21)
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
     }
 }
 
