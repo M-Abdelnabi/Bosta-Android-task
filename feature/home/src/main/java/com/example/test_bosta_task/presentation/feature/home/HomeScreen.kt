@@ -25,11 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -44,6 +41,7 @@ import com.example.test_bosta_task.presentation.components.GameCard
 import com.example.test_bosta_task.presentation.components.GenreChip
 import com.example.test_bosta_task.presentation.components.NetworkError
 import com.example.test_bosta_task.presentation.components.PageLoadingPlaceHolder
+import com.example.test_bosta_task.presentation.components.PaginationEffect
 import com.example.test_bosta_task.presentation.theme.Background
 import com.example.test_bosta_task.presentation.theme.Body
 import com.example.test_bosta_task.presentation.theme.Test_bosta_taskTheme
@@ -90,95 +88,101 @@ private fun HomeScreenContent(
             }
 
             is ScreenState.Success -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 32.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.home_title),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = Title,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 24.dp, start = 16.dp)
-                    )
-
-                    OutlinedTextField(
-                        value = uiState.searchQuery,
-                        onValueChange = { onEvent(HomeEvent.SearchQueryChanged(it)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (uiState.searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { onEvent(HomeEvent.SearchQueryChanged("")) }) {
-                                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.search_clear))
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    Text(
-                        text = stringResource(R.string.categories_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Title,
-                        modifier = Modifier.padding(top = 24.dp, start = 16.dp)
-                    )
-
-                    LazyRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp, horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        item {
-                            GenreChip(
-                                name = stringResource(R.string.genre_all),
-                                isSelected = uiState.selectedGenreId == null,
-                                onClick = { onEvent(HomeEvent.SelectGenre(null)) }
-                            )
-                        }
-
-                        items(uiState.genres) { genre ->
-                            GenreChip(
-                                name = genre.name ?: stringResource(R.string.genre_unknown),
-                                isSelected = uiState.selectedGenreId == genre.id,
-                                onClick = { onEvent(HomeEvent.SelectGenre(genre.id)) }
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = stringResource(R.string.games_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Title,
-                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp)
-                    )
-                }
-
                 val listState = rememberLazyListState()
+                PaginationEffect(
+                    listState = listState,
+                    onLoadMore = { onEvent(HomeEvent.LoadNextPage) }
+                )
 
-                LaunchedEffect(listState) {
-                    snapshotFlow {
-                        val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-                        val totalItems = listState.layoutInfo.totalItemsCount
-                        lastVisibleItem >= totalItems - 3 && totalItems > 0
-                    }.distinctUntilChanged()
-                        .collect { nearEnd ->
-                            if (nearEnd) onEvent(HomeEvent.LoadNextPage)
-                        }
-                }
-
-LazyColumn(
+                LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.home_title),
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = Title,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 40.dp, start = 8.dp)
+                        )
+                    }
+
+                    item {
+                        OutlinedTextField(
+                            value = uiState.searchQuery,
+                            onValueChange = { onEvent(HomeEvent.SearchQueryChanged(it)) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 12.dp),
+                            placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (uiState.searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { onEvent(HomeEvent.SearchQueryChanged("")) }) {
+                                        Icon(
+                                            Icons.Default.Clear,
+                                            contentDescription = stringResource(R.string.search_clear)
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                    }
+
+                    item {
+                        Text(
+                            text = stringResource(R.string.categories_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Title,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 24.dp, start = 8.dp)
+                        )
+                    }
+
+                    item {
+                        LazyRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            item {
+                                GenreChip(
+                                    name = stringResource(R.string.genre_all),
+                                    isSelected = uiState.selectedGenreId == null,
+                                    onClick = { onEvent(HomeEvent.SelectGenre(null)) }
+                                )
+                            }
+
+                            items(uiState.genres) { genre ->
+                                GenreChip(
+                                    name = genre.name ?: stringResource(R.string.genre_unknown),
+                                    isSelected = uiState.selectedGenreId == genre.id,
+                                    onClick = { onEvent(HomeEvent.SelectGenre(genre.id)) }
+                                )
+                            }
+                        }
+                    }
+
+                    item {
+                        Text(
+                            text = stringResource(R.string.games_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Title,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp, horizontal = 8.dp)
+                        )
+                    }
+
                     if (uiState.games.isEmpty() && !uiState.isLoadingMore) {
                         item {
                             Text(
