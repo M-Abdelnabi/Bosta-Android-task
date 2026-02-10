@@ -54,7 +54,6 @@ class HomeViewModel @Inject constructor(
                 getGamesUseCase(
                     page = 1,
                     pageSize = PAGE_SIZE,
-                    search = null,
                     genres = currentState.selectedGenreId?.toString()
                 )
             }
@@ -106,7 +105,6 @@ class HomeViewModel @Inject constructor(
                 val result = getGamesUseCase(
                     page = nextPage,
                     pageSize = PAGE_SIZE,
-                    search = null,
                     genres = currentState.selectedGenreId?.toString()
                 )
             ) {
@@ -167,7 +165,6 @@ class HomeViewModel @Inject constructor(
                 val result = getGamesUseCase(
                     page = 1,
                     pageSize = PAGE_SIZE,
-                    search = null,
                     genres = currentState.selectedGenreId?.toString()
                 )
             ) {

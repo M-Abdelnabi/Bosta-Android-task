@@ -9,7 +9,6 @@ interface GameRemoteDataSource {
     suspend fun getGames(
         page: Int? = null,
         pageSize: Int? = null,
-        search: String? = null,
         genres: String? = null,
         ordering: String? = null
     ): GamesResponse

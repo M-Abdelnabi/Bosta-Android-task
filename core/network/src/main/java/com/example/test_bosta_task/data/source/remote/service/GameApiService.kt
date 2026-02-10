@@ -13,7 +13,6 @@ interface GameApiService {
     suspend fun getGames(
         @Query("page") page: Int? = null,
         @Query("page_size") pageSize: Int? = null,
-        @Query("search") search: String? = null,
         @Query("genres") genres: String? = null,
         @Query("ordering") ordering: String? = null
     ): GamesResponse

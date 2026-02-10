@@ -11,14 +11,12 @@ class GetGamesUseCase @Inject constructor(
     suspend operator fun invoke(
         page: Int? = null,
         pageSize: Int? = null,
-        search: String? = null,
         genres: String? = null,
         ordering: String? = null
     ): Resource<List<Game>> {
         return gameRepository.getGames(
             page = page,
             pageSize = pageSize,
-            search = search,
             genres = genres,
             ordering = ordering
         )

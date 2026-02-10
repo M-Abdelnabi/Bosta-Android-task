@@ -13,14 +13,12 @@ class GameRemoteDataSourceImpl @Inject constructor(
     override suspend fun getGames(
         page: Int?,
         pageSize: Int?,
-        search: String?,
         genres: String?,
         ordering: String?
     ): GamesResponse {
         return gameApiService.getGames(
             page = page,
             pageSize = pageSize,
-            search = search,
             genres = genres,
             ordering = ordering
         )

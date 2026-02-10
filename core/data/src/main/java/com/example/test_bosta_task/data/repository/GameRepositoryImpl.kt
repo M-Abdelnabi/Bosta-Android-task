@@ -22,15 +22,13 @@ class GameRepositoryImpl @Inject constructor(
     override suspend fun getGames(
         page: Int?,
         pageSize: Int?,
-        search: String?,
         genres: String?,
         ordering: String?
     ): Resource<List<Game>> {
         val result = safeApiCall {
-            val response = remoteDataSource.getGames(page, pageSize, search, genres, ordering)
+            val response = remoteDataSource.getGames(page, pageSize, genres, ordering)
             val games = response.results?.filterNotNull() ?: emptyList()
 
-            // Cache first page for offline use
             val entities = games.map { it.toEntity() }
             if (page == null || page == 1) {
                 localDataSource.clearGamesCache()
@@ -40,7 +38,6 @@ class GameRepositoryImpl @Inject constructor(
             games.map { it.toDomain() }
         }
 
-        // On network failure, try cache fallback
         if (result is Resource.Error && result.error is DataError.Network) {
             val cached = localDataSource.getAllGames()
             if (cached.isNotEmpty()) return Resource.Success(cached.map { it.toDomain() })

@@ -10,7 +10,6 @@ interface GameRepository {
     suspend fun getGames(
         page: Int? = null,
         pageSize: Int? = null,
-        search: String? = null,
         genres: String? = null,
         ordering: String? = null
     ): Resource<List<Game>>
