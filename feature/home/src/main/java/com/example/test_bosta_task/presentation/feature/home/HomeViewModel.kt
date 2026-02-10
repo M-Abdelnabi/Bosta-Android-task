@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.test_bosta_task.core.ui.R
+import com.example.test_bosta_task.domain.model.Game
 import com.example.test_bosta_task.domain.model.Resource
 import com.example.test_bosta_task.domain.usecase.GetGamesUseCase
 import com.example.test_bosta_task.domain.usecase.GetGenresUseCase
@@ -53,7 +54,7 @@ class HomeViewModel @Inject constructor(
                 getGamesUseCase(
                     page = 1,
                     pageSize = PAGE_SIZE,
-                    search = currentState.searchQuery.ifBlank { null },
+                    search = null,
                     genres = currentState.selectedGenreId?.toString()
                 )
             }
@@ -73,7 +74,7 @@ class HomeViewModel @Inject constructor(
                             screenState = ScreenState.Success,
                             genres = genres,
                             allGames = gamesResult.data,
-                            games = gamesResult.data,
+                            games = filterGames(gamesResult.data, state.searchQuery),
                             emptyMessageRes = emptyMessageRes(state.searchQuery, state.selectedGenreId),
                             currentPage = 1,
                             hasMorePages = gamesResult.data.size >= PAGE_SIZE
@@ -105,7 +106,7 @@ class HomeViewModel @Inject constructor(
                 val result = getGamesUseCase(
                     page = nextPage,
                     pageSize = PAGE_SIZE,
-                    search = currentState.searchQuery.ifBlank { null },
+                    search = null,
                     genres = currentState.selectedGenreId?.toString()
                 )
             ) {
@@ -114,7 +115,7 @@ class HomeViewModel @Inject constructor(
                         val updatedAllGames = state.allGames + result.data
                         state.copy(
                             allGames = updatedAllGames,
-                            games = updatedAllGames,
+                            games = filterGames(updatedAllGames, state.searchQuery),
                             emptyMessageRes = emptyMessageRes(state.searchQuery, state.selectedGenreId),
                             currentPage = nextPage,
                             isLoadingMore = false,
@@ -130,15 +131,12 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun updateSearchQuery(query: String) {
-        val shouldReload = query != _uiState.value.searchQuery
         _uiState.update { state ->
             state.copy(
                 searchQuery = query,
+                games = filterGames(state.allGames, query),
                 emptyMessageRes = emptyMessageRes(query, state.selectedGenreId)
             )
-        }
-        if (shouldReload) {
-            loadGamesFirstPage()
         }
     }
 
@@ -169,7 +167,7 @@ class HomeViewModel @Inject constructor(
                 val result = getGamesUseCase(
                     page = 1,
                     pageSize = PAGE_SIZE,
-                    search = currentState.searchQuery.ifBlank { null },
+                    search = null,
                     genres = currentState.selectedGenreId?.toString()
                 )
             ) {
@@ -178,7 +176,7 @@ class HomeViewModel @Inject constructor(
                         state.copy(
                             screenState = ScreenState.Success,
                             allGames = result.data,
-                            games = result.data,
+                            games = filterGames(result.data, state.searchQuery),
                             currentPage = 1,
                             hasMorePages = result.data.size >= PAGE_SIZE,
                             isLoadingMore = false,
@@ -198,6 +196,14 @@ class HomeViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    private fun filterGames(allGames: List<Game>, query: String): List<Game> {
+        if (query.isBlank()) return allGames
+        val normalizedQuery = query.trim().lowercase()
+        return allGames.filter { game ->
+            game.name.lowercase().contains(normalizedQuery)
         }
     }
 
