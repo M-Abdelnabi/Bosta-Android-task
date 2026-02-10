@@ -26,12 +26,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +49,7 @@ import com.example.test_bosta_task.presentation.components.PageLoadingPlaceHolde
 import com.example.test_bosta_task.presentation.components.PaginationEffect
 import com.example.test_bosta_task.presentation.theme.Background
 import com.example.test_bosta_task.presentation.theme.Body
+import com.example.test_bosta_task.presentation.theme.Primary
 import com.example.test_bosta_task.presentation.theme.Test_bosta_taskTheme
 import com.example.test_bosta_task.presentation.theme.Title
 
@@ -143,8 +146,20 @@ private fun HomeScreenContent(
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            colors =  OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Body,
+                                unfocusedTextColor = Body,
+
+                                focusedBorderColor = Primary,
+                                unfocusedBorderColor = Body.copy(alpha = 0.1f),
+
+                                focusedContainerColor = Background,
+                                unfocusedContainerColor = Background,
+
+                            )
                         )
+
                     }
 
                     item {

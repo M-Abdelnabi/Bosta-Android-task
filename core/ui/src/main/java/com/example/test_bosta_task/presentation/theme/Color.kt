@@ -15,7 +15,7 @@ val Title = Color(0xDEFFFFFF)
 val Body = Color(0x99FFFFFF)
 val disabledText = Color(0x66FFFFFF)
 
-val Primary = Color(0xFFD85895)
+val Primary = Color(0x66D85895)
 
 val Disabled = Color(0xFF292828)
 
