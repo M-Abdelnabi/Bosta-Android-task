@@ -51,12 +51,15 @@ class GetGenresUseCaseTest {
         override suspend fun getGames(
             page: Int?,
             pageSize: Int?,
-            search: String?,
             genres: String?,
             ordering: String?
         ): Resource<List<Game>> = throw UnsupportedOperationException()
 
         override suspend fun getGameDetails(id: Int): Resource<GameDetails> = throw UnsupportedOperationException()
+
+        override suspend fun getCachedGameDetails(id: Int): GameDetails? {
+            return null
+        }
 
         override suspend fun getGenres(page: Int?, pageSize: Int?): Resource<List<Genre>> {
             lastPage = page

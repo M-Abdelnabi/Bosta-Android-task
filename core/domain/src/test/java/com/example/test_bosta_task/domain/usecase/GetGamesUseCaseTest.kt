@@ -29,12 +29,11 @@ class GetGamesUseCaseTest {
         val repository = FakeGameRepository(gamesResult = expected)
         val useCase = GetGamesUseCase(repository)
 
-        val result = useCase(page = 2, pageSize = 20, search = "gta", genres = "4", ordering = "-rating")
+        val result = useCase(page = 2, pageSize = 20, genres = "4", ordering = "-rating")
 
         assertEquals(expected, result)
         assertEquals(2, repository.lastPage)
         assertEquals(20, repository.lastPageSize)
-        assertEquals("gta", repository.lastSearch)
         assertEquals("4", repository.lastGenres)
         assertEquals("-rating", repository.lastOrdering)
     }
@@ -56,26 +55,25 @@ class GetGamesUseCaseTest {
     ) : GameRepository {
         var lastPage: Int? = null
         var lastPageSize: Int? = null
-        var lastSearch: String? = null
         var lastGenres: String? = null
         var lastOrdering: String? = null
 
         override suspend fun getGames(
             page: Int?,
             pageSize: Int?,
-            search: String?,
             genres: String?,
             ordering: String?
         ): Resource<List<Game>> {
             lastPage = page
             lastPageSize = pageSize
-            lastSearch = search
             lastGenres = genres
             lastOrdering = ordering
             return gamesResult
         }
 
         override suspend fun getGameDetails(id: Int) = throw UnsupportedOperationException()
+
+        override suspend fun getCachedGameDetails(id: Int) = null
 
         override suspend fun getGenres(page: Int?, pageSize: Int?) = throw UnsupportedOperationException()
     }

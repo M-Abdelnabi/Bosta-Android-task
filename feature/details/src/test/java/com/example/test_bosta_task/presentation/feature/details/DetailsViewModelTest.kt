@@ -7,6 +7,7 @@ import com.example.test_bosta_task.domain.model.GameDetails
 import com.example.test_bosta_task.domain.model.Genre
 import com.example.test_bosta_task.domain.model.Resource
 import com.example.test_bosta_task.domain.repository.GameRepository
+import com.example.test_bosta_task.domain.usecase.GetCachedGameDetailsUseCase
 import com.example.test_bosta_task.domain.usecase.GetGameDetailsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +54,8 @@ class DetailsViewModelTest {
 
         val viewModel = DetailsViewModel(
             getGameDetailsUseCase = GetGameDetailsUseCase(repository),
-            savedStateHandle = SavedStateHandle(mapOf("gameId" to 10))
+            savedStateHandle = SavedStateHandle(mapOf("gameId" to 10)),
+            getCachedGameDetailsUseCase = GetCachedGameDetailsUseCase(repository)
         )
 
         advanceUntilIdle()
@@ -70,7 +72,8 @@ class DetailsViewModelTest {
 
         val viewModel = DetailsViewModel(
             getGameDetailsUseCase = GetGameDetailsUseCase(repository),
-            savedStateHandle = SavedStateHandle(mapOf("gameId" to 4))
+            savedStateHandle = SavedStateHandle(mapOf("gameId" to 4)),
+            getCachedGameDetailsUseCase = GetCachedGameDetailsUseCase(repository)
         )
 
         advanceUntilIdle()
@@ -100,7 +103,8 @@ class DetailsViewModelTest {
 
         val viewModel = DetailsViewModel(
             getGameDetailsUseCase = GetGameDetailsUseCase(repository),
-            savedStateHandle = SavedStateHandle(mapOf("gameId" to 7))
+            savedStateHandle = SavedStateHandle(mapOf("gameId" to 7)),
+            getCachedGameDetailsUseCase = GetCachedGameDetailsUseCase(repository)
         )
         advanceUntilIdle()
 
@@ -127,11 +131,14 @@ class DetailsViewModelTest {
         override suspend fun getGames(
             page: Int?,
             pageSize: Int?,
-            search: String?,
             genres: String?,
             ordering: String?
         ): Resource<List<Game>> {
             return Resource.Success(emptyList())
+        }
+
+        override suspend fun getCachedGameDetails(id: Int): GameDetails? {
+            return null
         }
 
         override suspend fun getGenres(page: Int?, pageSize: Int?): Resource<List<Genre>> {

@@ -48,12 +48,11 @@ class HomeViewModelTest {
 
         val request = repository.gameRequests.first()
         assertEquals(1, request.page)
-        assertNull(request.search)
         assertNull(request.genres)
     }
 
     @Test
-    fun searchQueryChanged_requestsBackendWithSearchQuery() = runTest(testDispatcher) {
+    fun searchQueryChanged_doesNotTriggerBackendRequest() = runTest(testDispatcher) {
         val repository = FakeGameRepository()
         val viewModel = HomeViewModel(
             getGamesUseCase = GetGamesUseCase(repository),
@@ -65,13 +64,11 @@ class HomeViewModelTest {
         viewModel.onEvent(HomeEvent.SearchQueryChanged("zelda"))
         advanceUntilIdle()
 
-        val request = repository.gameRequests.first()
-        assertEquals(1, request.page)
-        assertEquals("zelda", request.search)
+        assertEquals(0, repository.gameRequests.size)
     }
 
     @Test
-    fun loadNextPage_keepsActiveSearchQuery() = runTest(testDispatcher) {
+    fun loadNextPage_requestsNextPage() = runTest(testDispatcher) {
         val repository = FakeGameRepository()
         val viewModel = HomeViewModel(
             getGamesUseCase = GetGamesUseCase(repository),
@@ -89,7 +86,6 @@ class HomeViewModelTest {
         val request = repository.gameRequests.last()
         assertEquals(requestsBeforeNextPage + 1, repository.gameRequests.size)
         assertEquals(2, request.page)
-        assertEquals("mario", request.search)
     }
 
     @Test
@@ -113,7 +109,6 @@ class HomeViewModelTest {
     private data class GameRequest(
         val page: Int?,
         val pageSize: Int?,
-        val search: String?,
         val genres: String?,
         val ordering: String?
     )
@@ -124,11 +119,10 @@ class HomeViewModelTest {
         override suspend fun getGames(
             page: Int?,
             pageSize: Int?,
-            search: String?,
             genres: String?,
             ordering: String?
         ): Resource<List<Game>> {
-            gameRequests += GameRequest(page, pageSize, search, genres, ordering)
+            gameRequests += GameRequest(page, pageSize, genres, ordering)
             val size = if (page == 1) 20 else 5
             val data = (1..size).map {
                 Game(
@@ -156,6 +150,10 @@ class HomeViewModelTest {
                     genres = emptyList()
                 )
             )
+        }
+
+        override suspend fun getCachedGameDetails(id: Int): GameDetails? {
+            return null
         }
 
         override suspend fun getGenres(page: Int?, pageSize: Int?): Resource<List<Genre>> {

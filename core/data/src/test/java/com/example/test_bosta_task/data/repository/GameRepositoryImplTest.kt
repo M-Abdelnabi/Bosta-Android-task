@@ -38,7 +38,7 @@ class GameRepositoryImplTest {
         }
         val repository = GameRepositoryImpl(local, remote)
 
-        val result = repository.getGames(page = 1, pageSize = 20, search = null, genres = null, ordering = null)
+        val result = repository.getGames(page = 1, pageSize = 20, genres = null, ordering = null)
 
         assertTrue(result is Resource.Success)
         val games = (result as Resource.Success).data
@@ -57,7 +57,7 @@ class GameRepositoryImplTest {
         }
         val repository = GameRepositoryImpl(local, remote)
 
-        repository.getGames(page = 2, pageSize = 20, search = null, genres = null, ordering = null)
+        repository.getGames(page = 2, pageSize = 20, genres = null, ordering = null)
 
         assertTrue(!local.clearGamesCalled)
         assertEquals(1, local.savedGames.size)
@@ -83,7 +83,7 @@ class GameRepositoryImplTest {
         }
         val repository = GameRepositoryImpl(local, remote)
 
-        val result = repository.getGames(page = 1, pageSize = 20, search = null, genres = null, ordering = null)
+        val result = repository.getGames(page = 1, pageSize = 20, genres = null, ordering = null)
 
         assertTrue(result is Resource.Success)
         val games = (result as Resource.Success).data
@@ -188,7 +188,7 @@ class GameRepositoryImplTest {
         }
         val repository = GameRepositoryImpl(local, remote)
 
-        val result = repository.getGames(page = 1, pageSize = 20, search = null, genres = null, ordering = null)
+        val result = repository.getGames(page = 1, pageSize = 20, genres = null, ordering = null)
 
         assertTrue(result is Resource.Error)
         assertTrue((result as Resource.Error).error is DataError.Network)
@@ -235,7 +235,6 @@ class GameRepositoryImplTest {
         override suspend fun getGames(
             page: Int?,
             pageSize: Int?,
-            search: String?,
             genres: String?,
             ordering: String?
         ): GamesResponse {

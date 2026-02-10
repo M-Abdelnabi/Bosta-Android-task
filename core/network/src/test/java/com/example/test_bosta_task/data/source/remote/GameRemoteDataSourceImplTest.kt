@@ -21,7 +21,6 @@ class GameRemoteDataSourceImplTest {
         val result = dataSource.getGames(
             page = 2,
             pageSize = 20,
-            search = "zelda",
             genres = "4",
             ordering = "-rating"
         )
@@ -29,7 +28,6 @@ class GameRemoteDataSourceImplTest {
         assertEquals(expected, result)
         assertEquals(2, service.lastGamesPage)
         assertEquals(20, service.lastGamesPageSize)
-        assertEquals("zelda", service.lastGamesSearch)
         assertEquals("4", service.lastGamesGenres)
         assertEquals("-rating", service.lastGamesOrdering)
     }
@@ -70,7 +68,6 @@ class GameRemoteDataSourceImplTest {
 
         var lastGamesPage: Int? = null
         var lastGamesPageSize: Int? = null
-        var lastGamesSearch: String? = null
         var lastGamesGenres: String? = null
         var lastGamesOrdering: String? = null
         var lastGameDetailsId: Int? = null
@@ -80,13 +77,11 @@ class GameRemoteDataSourceImplTest {
         override suspend fun getGames(
             page: Int?,
             pageSize: Int?,
-            search: String?,
             genres: String?,
             ordering: String?
         ): GamesResponse {
             lastGamesPage = page
             lastGamesPageSize = pageSize
-            lastGamesSearch = search
             lastGamesGenres = genres
             lastGamesOrdering = ordering
             return gamesResponse
