@@ -18,9 +18,9 @@ A modern Android application for browsing and discovering video games, built as 
 
 ## Demo
 
-https://github.com/user-attachments/assets/demo.mp4
+https://drive.google.com/file/d/1Dmc4hiS9DV5bFKxznJgM1lVZK-fjJ9jO/view?usp=sharing
 
-> If the video doesn't load above, you can find it at [screenshots/demo.mp4](screenshots/demo.mp4).
+> Or you can find it at [screenshots/demo.mp4](screenshots/demo.mp4).
 
 ## Features
 
