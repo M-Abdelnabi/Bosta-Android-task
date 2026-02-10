@@ -33,7 +33,16 @@ https://github.com/user-attachments/assets/demo.mp4
 
 ## Architecture
 
-The project follows **Clean Architecture** with a **multi-module** structure, organized by layers and features:
+The project follows **Clean Architecture** with a **multi-module** structure, using **MVVM with MVI-inspired unidirectional data flow (UDF)**.
+
+### Why MVVM + UDF?
+
+- **MVVM** provides lifecycle-aware ViewModels and reactive state via `StateFlow`, which integrates naturally with Jetpack Compose's `collectAsState()`.
+- **MVI-inspired events** (sealed `Event` interfaces + `onEvent()` handler) enforce a single entry point for user actions, making state changes predictable and easy to trace.
+- **Immutable UI state** objects updated via `copy()` eliminate an entire class of bugs caused by partial or inconsistent state updates.
+- This combination gives the **testability** of MVI (every user action is an explicit, reproducible event) with the **simplicity** of MVVM (no heavy reducer boilerplate), striking a practical balance for a feature-rich yet maintainable codebase.
+
+### Project Structure
 
 ```
 app/                          # Application entry point, navigation graph
